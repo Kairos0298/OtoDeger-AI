@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OtoDeğer AI - Araba Alım Satım & Emsal Karşılaştırma</title>
+    <title>OtoDeğer AI - Araç Alım Satım &amp; Emsal Karşılaştırma</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter Font -->
@@ -34,13 +34,11 @@
         }
     </script>
     <style>
-        /* Özel Kaydırma Çubuğu */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Araç Parça Buton Geçişleri */
         .part-btn {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             user-select: none;
@@ -49,7 +47,6 @@
             transform: scale(0.95);
         }
 
-        /* Durum Renkleri */
         .status-orijinal {
             background-color: #ecfdf5;
             border-color: #10b981;
@@ -71,7 +68,6 @@
             color: #991b1b;
         }
 
-        /* Bildirim (Toast) Animasyonu */
         @keyframes slideIn {
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
@@ -94,13 +90,21 @@
                     <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
                         OtoDeğer <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">AI</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Akıllı Araç Alım-Satım & Emsal Fiyat Analiz Paneli</p>
+                    <p class="text-xs text-slate-400">Akıllı Araç Alım-Satım &amp; Ağırlıklı Emsal Analiz Paneli</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openBookmarkletModal()" class="px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span>Sarı Site 1-Tık Aktarım</span>
+                </button>
                 <button onclick="openParamsModal()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-2">
                     <i class="fa-solid fa-sliders text-indigo-400"></i>
                     <span class="hidden sm:inline">Parametreler</span>
+                </button>
+                <button onclick="exportCsv()" title="CSV İndir" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-csv text-emerald-400"></i>
+                    <span class="hidden sm:inline">CSV</span>
                 </button>
                 <button onclick="copyReport()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-medium transition flex items-center gap-2 shadow-sm">
                     <i class="fa-regular fa-copy"></i>
@@ -118,18 +122,19 @@
 
         <!-- Üst Özet Kartları (KPI) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Tahmini Piyasa Değeri -->
+            <!-- Ağırlıklı Tahmini Piyasa Değeri -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
                 <div class="absolute right-0 top-0 w-24 h-24 bg-indigo-50 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tahmini Piyasa Değeri</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ağırlıklı Piyasa Değeri</span>
                     <i class="fa-solid fa-chart-line text-indigo-500 text-sm"></i>
                 </div>
                 <div id="kpi-market-avg" class="text-2xl font-extrabold text-slate-900">0 TL</div>
-                <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                <div class="mt-2 flex items-center justify-between text-xs text-slate-500 gap-2">
                     <span>Medyan: <strong id="kpi-market-median" class="text-slate-700">0 TL</strong></span>
-                    <span id="kpi-comp-count" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">0 Emsal</span>
+                    <span id="kpi-comp-count" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium whitespace-nowrap">0 Emsal</span>
                 </div>
+                <div id="kpi-confidence" class="mt-1.5 text-[11px] text-slate-500">Güven: -</div>
             </div>
 
             <!-- Alım İçin İdeal Fiyat -->
@@ -141,7 +146,7 @@
                 </div>
                 <div id="kpi-buy-target" class="text-2xl font-extrabold text-emerald-600">0 TL</div>
                 <div class="mt-2 text-xs text-slate-500">
-                    Pazarlık payı düşülmüş hedef alım sınırı
+                    Pazarlık payı ve hızlı nakit iskonto sınırı
                 </div>
             </div>
 
@@ -154,7 +159,7 @@
                 </div>
                 <div id="kpi-sell-target" class="text-2xl font-extrabold text-amber-600">0 TL</div>
                 <div class="mt-2 text-xs text-slate-500">
-                    Pazarlık payı eklenmiş liste fiyatı
+                    Pazarlık payı eklenmiş gerçekçi liste fiyatı
                 </div>
             </div>
 
@@ -174,7 +179,7 @@
 
             <!-- SOL SÜTUN: Hedef Araç Bilgileri & Boya/Değişen Seçici (5/12) -->
             <div class="lg:col-span-5 space-y-6">
-                
+
                 <!-- Hedef Araç Kartı -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div class="bg-slate-900/5 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
@@ -239,9 +244,14 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-indigo-700 mb-1">İstenen Fiyat (TL) <span class="font-normal text-slate-400">(Opsiyonel)</span></label>
-                                <input type="number" id="target-asking" min="0" step="5000" class="w-full px-3 py-2 text-sm rounded-xl border border-indigo-300 bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-semibold text-indigo-900" placeholder="Örn: 1450000">
+                                <input type="number" id="target-asking" min="0" step="5000" class="w-full px-3 py-2 text-sm rounded-xl border border-indigo-300 bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-semibold text-indigo-900" placeholder="Örn: 1395000">
                             </div>
                         </div>
+
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-rose-200 bg-rose-50/60 cursor-pointer select-none">
+                            <input type="checkbox" id="target-heavy-damage" class="w-4 h-4 accent-rose-600 rounded">
+                            <span class="text-xs font-semibold text-rose-800">Araçta Ağır Hasar / Pert Kaydı Var</span>
+                        </label>
                     </div>
                 </div>
 
@@ -250,23 +260,21 @@
                     <div class="bg-slate-900/5 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
                         <h2 class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
                             <i class="fa-solid fa-spray-can-sparkles text-orange-500"></i>
-                            Boya & Değişen Durumu
+                            Boya &amp; Değişen Durumu
                         </h2>
                         <button onclick="resetCarParts()" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Tümünü Orijinal Yap</button>
                     </div>
                     <div class="p-5">
-                        <!-- Renk Kodları Açıklaması -->
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-[11px] font-semibold">
                             <span class="px-2 py-1 rounded-md border status-orijinal">Orijinal</span>
                             <span class="px-2 py-1 rounded-md border status-lokal">Lokal Boya</span>
                             <span class="px-2 py-1 rounded-md border status-boyali">Boyalı</span>
                             <span class="px-2 py-1 rounded-md border status-degisen">Değişen</span>
                         </div>
-                        <p class="text-xs text-slate-500 mb-3 text-center">Parçaların durumunu değiştirmek için üzerlerine tıklayın.</p>
+                        <p class="text-xs text-slate-500 mb-3 text-center">Parçaların durumunu değiştirmek için üzerlerine tıklayın. (Tampon etkisi düşük, Kaput/Tavan etkisi yüksektir.)</p>
 
                         <!-- Üstten Görünüm Şematik Araç Izgarası -->
                         <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200 max-w-sm mx-auto space-y-2">
-                            <!-- Ön Tampon & Kaput -->
                             <div class="flex justify-center">
                                 <button data-part="onTampon" onclick="cyclePartStatus('onTampon')" class="part-btn w-3/4 py-1.5 px-2 rounded-lg border-2 text-xs font-bold shadow-sm">Ön Tampon</button>
                             </div>
@@ -275,7 +283,6 @@
                                 <button data-part="kaput" onclick="cyclePartStatus('kaput')" class="part-btn col-span-2 py-5 px-2 rounded-xl border-2 text-xs font-bold shadow-sm">Kaput</button>
                                 <button data-part="sagOnCamurluk" onclick="cyclePartStatus('sagOnCamurluk')" class="part-btn col-span-1 py-4 px-1 rounded-lg border-2 text-[10px] font-bold leading-tight shadow-sm">Sağ Ön Çam.</button>
                             </div>
-                            <!-- Ön/Arka Kapılar & Tavan -->
                             <div class="grid grid-cols-4 gap-2 items-stretch">
                                 <div class="col-span-1 flex flex-col gap-2">
                                     <button data-part="solOnKapi" onclick="cyclePartStatus('solOnKapi')" class="part-btn flex-1 py-3 px-1 rounded-lg border-2 text-[10px] font-bold leading-tight shadow-sm">Sol Ön Kapı</button>
@@ -290,13 +297,11 @@
                                     <button data-part="sagArkaKapi" onclick="cyclePartStatus('sagArkaKapi')" class="part-btn flex-1 py-3 px-1 rounded-lg border-2 text-[10px] font-bold leading-tight shadow-sm">Sağ Arka Kapı</button>
                                 </div>
                             </div>
-                            <!-- Arka Çamurluklar & Bagaj -->
                             <div class="grid grid-cols-4 gap-2 items-center">
                                 <button data-part="solArkaCamurluk" onclick="cyclePartStatus('solArkaCamurluk')" class="part-btn col-span-1 py-4 px-1 rounded-lg border-2 text-[10px] font-bold leading-tight shadow-sm">Sol Arka Çam.</button>
                                 <button data-part="bagaj" onclick="cyclePartStatus('bagaj')" class="part-btn col-span-2 py-5 px-2 rounded-xl border-2 text-xs font-bold shadow-sm">Bagaj Kapağı</button>
                                 <button data-part="sagArkaCamurluk" onclick="cyclePartStatus('sagArkaCamurluk')" class="part-btn col-span-1 py-4 px-1 rounded-lg border-2 text-[10px] font-bold leading-tight shadow-sm">Sağ Arka Çam.</button>
                             </div>
-                            <!-- Arka Tampon -->
                             <div class="flex justify-center">
                                 <button data-part="arkaTampon" onclick="cyclePartStatus('arkaTampon')" class="part-btn w-3/4 py-1.5 px-2 rounded-lg border-2 text-xs font-bold shadow-sm">Arka Tampon</button>
                             </div>
@@ -311,79 +316,117 @@
                 </div>
             </div>
 
-            <!-- SAĞ SÜTUN: Sahibinden İlan Ayrıştırıcı, Grafik ve Emsal Tablosu (7/12) -->
+            <!-- SAĞ SÜTUN: Sarı Site İlan Ayrıştırıcı, Grafik ve Emsal Tablosu (7/12) -->
             <div class="lg:col-span-7 space-y-6">
 
-                <!-- Hızlı İlan Yapıştır & Analiz Et Modülü -->
+                <!-- Sarı Site İlan İnceleyici & Hızlı Emsal Ekle -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-                    <div class="bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-5 py-3.5 border-b border-amber-200/60 flex items-center justify-between">
+                    <div class="bg-gradient-to-r from-amber-500/15 to-yellow-500/15 px-5 py-3.5 border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-2">
                         <h2 class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
                             <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i>
-                            Sahibinden.com İlan İnceleyici & Hızlı Emsal Ekle
+                            Sarı Site İlan İnceleyici &amp; Hızlı Emsal Ekle
                         </h2>
+                        <button onclick="openBookmarkletModal()" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline">
+                            Tarayıcıdan 1-Tık Aktar Nasıl Kurulur?
+                        </button>
                     </div>
                     <div class="p-5 space-y-3">
-                        <div class="bg-blue-50 border border-blue-200/80 rounded-xl p-3 flex items-start gap-2.5 text-xs text-blue-800">
-                            <i class="fa-solid fa-circle-info text-blue-500 mt-0.5"></i>
-                            <p><strong>Bilgi:</strong> Tarayıcı güvenlik kısıtlamaları (CORS) nedeniyle <em>sahibinden.com</em> linklerinden doğrudan canlı veri çekilemez. İlan sayfasındaki başlık, fiyat, yıl, km ve açıklama metnini kopyalayıp aşağıya yapıştırın; akıllı ayrıştırıcı saniyeler içinde formu doldursun!</p>
-                        </div>
-
-                        <div class="relative">
-                            <textarea id="listing-paste-area" rows="3" class="w-full p-3 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none resize-y" placeholder="Örnek metin: 2021 Model VW Golf 1.5 eTSI Style - 58.000 KM - 1.495.000 TL - 1 parça boyalı, değişensiz, 12.000 TL tramer kaydı vardır."></textarea>
-                            <button onclick="parseListingText()" class="mt-2 sm:mt-0 sm:absolute sm:right-2.5 sm:bottom-2.5 w-full sm:w-auto px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-bolt"></i>
-                                İlanı Ayrıştır
-                            </button>
-                        </div>
-
-                        <!-- Manuel Emsal Ekleme Formu -->
-                        <div class="pt-3 border-t border-slate-100">
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                                <div class="sm:col-span-5">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">İlan Başlığı / Not</label>
-                                    <input type="text" id="comp-title" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="Örn: Hatasız 2021 Golf">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Yıl</label>
-                                    <input type="number" id="comp-year" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="2021">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">KM</label>
-                                    <input type="number" id="comp-km" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="60000">
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fiyat (TL)</label>
-                                    <input type="number" id="comp-price" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500 font-semibold" placeholder="1450000">
-                                </div>
+                        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-900">
+                            <i class="fa-solid fa-bolt text-amber-500 mt-0.5"></i>
+                            <div>
+                                <strong>Tek Tek Alan Doldurmayın:</strong>
+                                Açık Sarı Site ilanında <kbd class="px-1.5 py-0.5 bg-white border border-amber-300 rounded font-mono text-[10px]">Ctrl+A</kbd> → <kbd class="px-1.5 py-0.5 bg-white border border-amber-300 rounded font-mono text-[10px]">Ctrl+C</kbd> yapıp tüm sayfayı (veya ilan linkini + metnini) aşağıya yapıştırın. Yıl, km, fiyat, tramer, satıcı, ağır hasar ve boya/değişen bilgileri otomatik çıkarılır.
+                                Daha da hızlısı için üstteki <strong>Sarı Site 1-Tık Aktarım</strong> yer imini kullanabilirsiniz.
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 mt-2.5 items-end">
-                                <div class="sm:col-span-3">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tramer (TL)</label>
-                                    <input type="number" id="comp-tramer" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="0" value="0">
+                        </div>
+
+                        <div class="space-y-2">
+                            <textarea id="listing-paste-area" rows="4" class="w-full p-3 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none resize-y" placeholder="İlan sayfasında Ctrl+A + Ctrl+C ile kopyaladığınız metni veya ilan linkini buraya yapıştırın..."></textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                        <input type="checkbox" id="auto-add-parsed" checked class="w-4 h-4 accent-amber-500 rounded">
+                                        <span>Ayrıştırınca otomatik emsale ekle</span>
+                                    </label>
+                                    <button onclick="pasteFromClipboard()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition inline-flex items-center gap-1">
+                                        <i class="fa-regular fa-clipboard"></i> Panodan Yapıştır
+                                    </button>
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Boyalı Parça</label>
-                                    <input type="number" id="comp-painted" min="0" max="13" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" value="0">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Değişen</label>
-                                    <input type="number" id="comp-replaced" min="0" max="13" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" value="0">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Satıcı</label>
-                                    <select id="comp-seller" class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-indigo-500">
-                                        <option value="Sahibinden">Sahibinden</option>
-                                        <option value="Galeriden">Galeriden</option>
-                                    </select>
-                                </div>
-                                <div class="col-span-2 sm:col-span-3">
-                                    <button onclick="addComparable()" class="w-full py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
-                                        <i class="fa-solid fa-plus"></i>
-                                        Emsal Ekle
+                                <div class="flex items-center gap-2">
+                                    <button onclick="parseListingText({ applyToTarget: true })" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-bullseye"></i> Hedef Araca Aktar
+                                    </button>
+                                    <button onclick="parseListingText()" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-bolt"></i> İlanı Ayrıştır
                                     </button>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Manuel Düzenleme / Ekleme Formu -->
+                        <details class="pt-3 border-t border-slate-100 group" id="manual-comp-details">
+                            <summary class="text-xs font-semibold text-slate-600 cursor-pointer hover:text-indigo-600 select-none flex items-center justify-between">
+                                <span><i class="fa-solid fa-pen-to-square mr-1.5 text-indigo-500"></i>İlan Detay Formu (Otomatik Doldurulur / Düzenlenebilir)</span>
+                                <span id="editing-indicator" class="hidden px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px]">Düzenleme Modu</span>
+                            </summary>
+                            <div class="mt-3 space-y-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-5">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">İlan Başlığı / Not</label>
+                                        <input type="text" id="comp-title" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="Örn: 2021 Golf Style Hatasız">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Yıl</label>
+                                        <input type="number" id="comp-year" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="2021">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">KM</label>
+                                        <input type="number" id="comp-km" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="60000">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fiyat (TL)</label>
+                                        <input type="number" id="comp-price" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500 font-semibold" placeholder="1410000">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tramer (TL)</label>
+                                        <input type="number" id="comp-tramer" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="0" value="0">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Boyalı</label>
+                                        <input type="number" id="comp-painted" min="0" max="13" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" value="0">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Değişen</label>
+                                        <input type="number" id="comp-replaced" min="0" max="13" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-indigo-500" value="0">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Satıcı</label>
+                                        <select id="comp-seller" class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-indigo-500">
+                                            <option value="Sarı Site (Bireysel)">Sarı Site (Bireysel)</option>
+                                            <option value="Galeriden">Galeriden</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-span-2 sm:col-span-3 flex gap-1.5">
+                                        <button id="comp-submit-btn" onclick="saveComparableForm()" class="w-full py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                                            <i class="fa-solid fa-plus"></i>
+                                            <span>Emsal Ekle</span>
+                                        </button>
+                                        <button id="comp-cancel-edit-btn" onclick="cancelEditComparable()" class="hidden py-1.5 px-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+                                            İptal
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                    <label class="inline-flex items-center gap-2 text-xs text-rose-700 font-semibold cursor-pointer select-none">
+                                        <input type="checkbox" id="comp-heavy-damage" class="w-4 h-4 accent-rose-600 rounded">
+                                        <span>Ağır Hasar / Pert Kayıtlı</span>
+                                    </label>
+                                    <input type="url" id="comp-url" class="w-full sm:w-64 px-2.5 py-1 text-xs rounded-lg border border-slate-300 outline-none focus:border-indigo-500" placeholder="İlan URL (opsiyonel)">
+                                </div>
+                            </div>
+                        </details>
                     </div>
                 </div>
 
@@ -392,7 +435,7 @@
                     <div class="bg-slate-900/5 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
                         <h2 class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
                             <i class="fa-solid fa-chart-column text-indigo-600"></i>
-                            İlan Fiyatları vs. Normalize Edilmiş (Düzeltilmiş) Değerler
+                            İlan Fiyatları vs. Normalize Edilmiş Değerler
                         </h2>
                     </div>
                     <div class="p-4 sm:p-5">
@@ -404,12 +447,12 @@
 
                 <!-- Emsal Karşılaştırma Tablosu -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-                    <div class="bg-slate-900/5 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
+                    <div class="bg-slate-900/5 px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                         <h2 class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
                             <i class="fa-solid fa-table-list text-slate-600"></i>
-                            Emsal İlanlar & Düzeltme Detayı
+                            Emsal İlanlar &amp; Düzeltme Detayı
                         </h2>
-                        <span class="text-xs text-slate-500">Hedef araca göre normalize edildi</span>
+                        <span class="text-xs text-slate-500">Benzerlik ağırlıklı &amp; aykırı değer korumalı</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -422,9 +465,7 @@
                                     <th class="py-3 px-3 text-center">İşlem</th>
                                 </tr>
                             </thead>
-                            <tbody id="comparables-tbody" class="divide-y divide-slate-100 text-sm">
-                                <!-- JS ile doldurulacak -->
-                            </tbody>
+                            <tbody id="comparables-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -437,7 +478,7 @@
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <p>© 2026 <strong>OtoDeğer AI</strong> — Tüm verileriniz tarayıcınızda (localStorage) güvenle saklanır.</p>
-            <p>Not: Hesaplamalar piyasa ortalaması ve girdiğiniz parametrelere göre tahmini değer üretir.</p>
+            <p>Ağırlıklı medyan/ortalama, parça önem katsayıları ve satıcı marjı ile hesaplanır.</p>
         </div>
     </footer>
 
@@ -453,18 +494,18 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-4 text-sm">
+            <div class="p-5 space-y-3.5 text-sm max-h-[75vh] overflow-y-auto">
                 <div>
                     <label class="flex justify-between font-semibold text-slate-700 mb-1">
                         <span>10.000 KM Fark Etkisi (%)</span>
-                        <span id="val-kmRate" class="text-indigo-600">%1.5</span>
+                        <span id="val-kmRate" class="text-indigo-600">%1.8</span>
                     </label>
                     <input type="range" id="param-kmRate" min="0.5" max="5" step="0.1" class="w-full accent-indigo-600">
                 </div>
                 <div>
                     <label class="flex justify-between font-semibold text-slate-700 mb-1">
                         <span>1 Model Yılı Fark Etkisi (%)</span>
-                        <span id="val-yearRate" class="text-indigo-600">%4.0</span>
+                        <span id="val-yearRate" class="text-indigo-600">%4.5</span>
                     </label>
                     <input type="range" id="param-yearRate" min="1" max="10" step="0.5" class="w-full accent-indigo-600">
                 </div>
@@ -478,29 +519,80 @@
                 <div>
                     <label class="flex justify-between font-semibold text-slate-700 mb-1">
                         <span>Değişen Parça Başına Kayıp (%)</span>
-                        <span id="val-replaceRate" class="text-indigo-600">%3.0</span>
+                        <span id="val-replaceRate" class="text-indigo-600">%3.2</span>
                     </label>
-                    <input type="range" id="param-replaceRate" min="1" max="8" step="0.5" class="w-full accent-indigo-600">
+                    <input type="range" id="param-replaceRate" min="1" max="8" step="0.2" class="w-full accent-indigo-600">
                 </div>
                 <div>
                     <label class="flex justify-between font-semibold text-slate-700 mb-1">
                         <span>Tavan Boya / Değişim Ekstra (%)</span>
-                        <span id="val-roofExtra" class="text-rose-600">%6.0</span>
+                        <span id="val-roofExtra" class="text-rose-600">%7.0</span>
                     </label>
                     <input type="range" id="param-roofExtra" min="0" max="15" step="0.5" class="w-full accent-rose-600">
                 </div>
                 <div>
                     <label class="flex justify-between font-semibold text-slate-700 mb-1">
+                        <span>Ağır Hasar / Pert Değer Kaybı (%)</span>
+                        <span id="val-heavyDamageRate" class="text-rose-600">%22.0</span>
+                    </label>
+                    <input type="range" id="param-heavyDamageRate" min="10" max="40" step="1" class="w-full accent-rose-600">
+                </div>
+                <div>
+                    <label class="flex justify-between font-semibold text-slate-700 mb-1">
+                        <span>Galeri Liste Marjı Düzeltmesi (%)</span>
+                        <span id="val-dealerMargin" class="text-amber-600">%2.5</span>
+                    </label>
+                    <input type="range" id="param-dealerMargin" min="0" max="8" step="0.5" class="w-full accent-amber-600">
+                </div>
+                <div>
+                    <label class="flex justify-between font-semibold text-slate-700 mb-1">
                         <span>Alım / Satım Pazarlık Payı (%)</span>
-                        <span id="val-bargainRate" class="text-emerald-600">%3.0</span>
+                        <span id="val-bargainRate" class="text-emerald-600">%3.5</span>
                     </label>
                     <input type="range" id="param-bargainRate" min="1" max="10" step="0.5" class="w-full accent-emerald-600">
                 </div>
             </div>
             <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
                 <button onclick="saveParams()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
-                    Kaydet & Yeniden Hesapla
+                    Kaydet &amp; Yeniden Hesapla
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sarı Site 1-Tık Bookmarklet Modalı -->
+    <div id="bookmarklet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-amber-400"></i>
+                    Sarı Site 1-Tık Tarayıcı Aktarımı (Bookmarklet)
+                </h3>
+                <button onclick="closeBookmarkletModal()" class="text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700">
+                <p>Sarı Site ilanını kendi tarayıcınızda açtığınızda, bilgileri kopyala-yapıştır bile yapmadan tek tıkla <strong>OtoDeğer AI</strong>'ya aktarabilirsiniz:</p>
+                <ol class="list-decimal list-inside space-y-2 text-slate-600">
+                    <li>Aşağıdaki sarı butonu tarayıcınızın <strong>Yer İmleri Çubuğuna (Bookmarks Bar)</strong> sürükleyip bırakın.</li>
+                    <li>Sarı Site'de beğendiğiniz herhangi bir araç ilanını açın.</li>
+                    <li>Yer imleri çubuğundaki <strong>"OtoDeğer'e Aktar"</strong> butonuna tıklayın — açık sekmedeki ilan bilgileri otomatik buraya eklenir.</li>
+                </ol>
+                <div class="p-4 rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center gap-2">
+                    <a id="bookmarklet-link" href="#" onclick="event.preventDefault(); showToast('Bu butonu tarayıcınızın Yer İmleri Çubuğuna sürükleyin veya kodu kopyalayın.', 'info')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow cursor-grab inline-flex items-center gap-2">
+                        <i class="fa-solid fa-car-side"></i>
+                        OtoDeğer'e Aktar
+                    </a>
+                    <span class="text-[11px] text-slate-500">Yer imleri çubuğu görünmüyorsa <kbd class="px-1.5 py-0.5 bg-white border rounded">Ctrl+Shift+B</kbd> yapın</span>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-slate-600">Veya yer imi URL'sini manuel eklemek için kopyalayın:</span>
+                        <button onclick="copyBookmarkletCode()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Kodu Kopyala</button>
+                    </div>
+                    <textarea id="bookmarklet-code-preview" readonly rows="2" class="w-full p-2 text-[11px] font-mono bg-slate-50 border border-slate-300 rounded-lg text-slate-600"></textarea>
+                </div>
             </div>
         </div>
     </div>
@@ -510,8 +602,8 @@
 
     <!-- Uygulama Mantığı (JavaScript) -->
     <script>
-        // --- SABİTLER VE VARSAYILAN VERİLER ---
-        const STORAGE_KEY = 'otodeger_ai_state_v1';
+        const STORAGE_KEY = 'otodeger_ai_state_v2';
+        const LEGACY_STORAGE_KEY = 'otodeger_ai_state_v1';
 
         const PART_LABELS = {
             onTampon: 'Ön Tampon',
@@ -529,6 +621,23 @@
             sagArkaCamurluk: 'Sağ Arka Çam.'
         };
 
+        // Parça önem katsayıları: tamponlar plastik olduğu için düşük, kaput/bagaj biraz daha yüksek
+        const PART_WEIGHTS = {
+            onTampon: 0.25,
+            arkaTampon: 0.25,
+            kaput: 1.35,
+            bagaj: 1.2,
+            tavan: 1.0,
+            solOnCamurluk: 1.0,
+            sagOnCamurluk: 1.0,
+            solOnKapi: 1.0,
+            sagOnKapi: 1.0,
+            solArkaKapi: 1.0,
+            sagArkaKapi: 1.0,
+            solArkaCamurluk: 1.0,
+            sagArkaCamurluk: 1.0
+        };
+
         const STATUS_CYCLE = ['orijinal', 'lokal', 'boyali', 'degisen'];
         const STATUS_LABELS = {
             orijinal: 'Orijinal',
@@ -543,11 +652,12 @@
                 model: 'Golf',
                 trim: '1.5 eTSI Style',
                 year: 2021,
-                km: 62000,
+                km: 68000,
                 fuel: 'Benzin',
                 gear: 'Otomatik',
-                tramer: 12000,
-                askingPrice: 1465000,
+                tramer: 14000,
+                askingPrice: 1385000,
+                heavyDamage: false,
                 parts: {
                     onTampon: 'orijinal',
                     kaput: 'orijinal',
@@ -565,78 +675,127 @@
                 }
             },
             params: {
-                kmRate: 1.5,        // 10.000 km fark başına %
-                yearRate: 4.0,      // 1 yıl fark başına %
-                paintRate: 1.5,     // Boyalı parça başına %
-                replaceRate: 3.0,   // Değişen parça başına %
-                roofExtra: 6.0,     // Tavan boya/değişim ekstra %
-                bargainRate: 3.0    // Pazarlık payı %
+                kmRate: 1.8,
+                yearRate: 4.5,
+                paintRate: 1.5,
+                replaceRate: 3.2,
+                roofExtra: 7.0,
+                heavyDamageRate: 22.0,
+                dealerMargin: 2.5,
+                bargainRate: 3.5
             },
             comparables: [
                 {
                     id: 'c1',
                     title: '2021 VW Golf 1.5 eTSI Style Hatasız',
                     year: 2021,
-                    km: 48000,
-                    price: 1580000,
+                    km: 54000,
+                    price: 1485000,
                     tramer: 0,
                     painted: 0,
                     replaced: 0,
-                    seller: 'Sahibinden'
+                    heavyDamage: false,
+                    seller: 'Sarı Site (Bireysel)',
+                    url: ''
                 },
                 {
                     id: 'c2',
                     title: '2021 Golf Style - 2 Parça Boyalı',
                     year: 2021,
-                    km: 75000,
-                    price: 1440000,
-                    tramer: 28000,
+                    km: 79000,
+                    price: 1415000,
+                    tramer: 26000,
                     painted: 2,
                     replaced: 0,
-                    seller: 'Galeriden'
+                    heavyDamage: false,
+                    seller: 'Galeriden',
+                    url: ''
                 },
                 {
                     id: 'c3',
-                    title: '2022 Golf 1.5 eTSI Style Temiz',
+                    title: '2022 Golf 1.5 eTSI Style Düşük KM',
                     year: 2022,
-                    km: 35000,
-                    price: 1685000,
+                    km: 41000,
+                    price: 1595000,
                     tramer: 0,
                     painted: 1,
                     replaced: 0,
-                    seller: 'Sahibinden'
+                    heavyDamage: false,
+                    seller: 'Sarı Site (Bireysel)',
+                    url: ''
                 },
                 {
                     id: 'c4',
-                    title: '2020 Golf 1.5 eTSI Style Acil',
+                    title: '2020 Golf 1.5 eTSI Style Temiz',
                     year: 2020,
-                    km: 89000,
-                    price: 1360000,
-                    tramer: 45000,
+                    km: 92000,
+                    price: 1310000,
+                    tramer: 38000,
                     painted: 2,
                     replaced: 1,
-                    seller: 'Sahibinden'
+                    heavyDamage: false,
+                    seller: 'Sarı Site (Bireysel)',
+                    url: ''
                 }
             ]
         };
 
-        let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let appState = structuredClone(DEFAULT_STATE);
         let chartInstance = null;
+        let editingComparableId = null;
 
         // --- BAŞLATMA ---
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             bindTargetInputs();
+            setupBookmarklet();
+            handleIncomingHashImport();
             renderAll();
         });
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizeSeller(seller) {
+            if (!seller) return 'Sarı Site (Bireysel)';
+            if (seller === 'Sahibinden' || seller === 'Sarı Site') return 'Sarı Site (Bireysel)';
+            return seller;
+        }
+
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    appState = { ...DEFAULT_STATE, ...parsed };
-                }
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (!raw) return;
+
+                const parsed = JSON.parse(raw);
+                appState = {
+                    target: {
+                        ...DEFAULT_STATE.target,
+                        ...(parsed.target || {}),
+                        parts: {
+                            ...DEFAULT_STATE.target.parts,
+                            ...((parsed.target && parsed.target.parts) || {})
+                        }
+                    },
+                    params: {
+                        ...DEFAULT_STATE.params,
+                        ...(parsed.params || {})
+                    },
+                    comparables: Array.isArray(parsed.comparables)
+                        ? parsed.comparables.map(c => ({
+                            heavyDamage: false,
+                            url: '',
+                            ...c,
+                            seller: normalizeSeller(c.seller)
+                        }))
+                        : structuredClone(DEFAULT_STATE.comparables)
+                };
             } catch (e) {
                 console.warn('LocalStorage okunamadı:', e);
             }
@@ -651,7 +810,8 @@
         }
 
         function resetToDefaults() {
-            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            appState = structuredClone(DEFAULT_STATE);
+            cancelEditComparable();
             saveState();
             renderAll();
             showToast('Örnek verilere başarıyla sıfırlandı.', 'info');
@@ -679,6 +839,14 @@
                     calculateAndRenderResults();
                 });
             });
+
+            const heavyEl = document.getElementById('target-heavy-damage');
+            heavyEl.addEventListener('change', () => {
+                appState.target.heavyDamage = heavyEl.checked;
+                saveState();
+                renderCarParts();
+                calculateAndRenderResults();
+            });
         }
 
         function syncTargetInputs() {
@@ -691,6 +859,7 @@
             document.getElementById('target-gear').value = appState.target.gear || 'Otomatik';
             document.getElementById('target-tramer').value = appState.target.tramer || 0;
             document.getElementById('target-asking').value = appState.target.askingPrice || '';
+            document.getElementById('target-heavy-damage').checked = Boolean(appState.target.heavyDamage);
         }
 
         // --- BOYA & DEĞİŞEN SEÇİCİ ---
@@ -705,6 +874,8 @@
 
         function resetCarParts() {
             Object.keys(appState.target.parts).forEach(k => appState.target.parts[k] = 'orijinal');
+            appState.target.heavyDamage = false;
+            document.getElementById('target-heavy-damage').checked = false;
             saveState();
             renderCarParts();
             calculateAndRenderResults();
@@ -714,24 +885,29 @@
         function getTargetDepreciationPercent() {
             let totalPct = 0;
             const p = appState.params;
-            let counts = { lokal: 0, boyali: 0, degisen: 0 };
+            const counts = { lokal: 0, boyali: 0, degisen: 0 };
 
             Object.entries(appState.target.parts).forEach(([key, status]) => {
+                const weight = PART_WEIGHTS[key] ?? 1.0;
                 if (status === 'lokal') {
-                    totalPct += p.paintRate * 0.5;
+                    totalPct += p.paintRate * 0.5 * weight;
                     counts.lokal++;
                 } else if (status === 'boyali') {
-                    totalPct += p.paintRate;
+                    totalPct += p.paintRate * weight;
                     counts.boyali++;
                     if (key === 'tavan') totalPct += p.roofExtra;
                 } else if (status === 'degisen') {
-                    totalPct += p.replaceRate;
+                    totalPct += p.replaceRate * weight;
                     counts.degisen++;
                     if (key === 'tavan') totalPct += p.roofExtra;
                 }
             });
 
-            return { totalPct: Number(totalPct.toFixed(1)), counts };
+            if (appState.target.heavyDamage) {
+                totalPct += p.heavyDamageRate;
+            }
+
+            return { totalPct: Number(Math.min(totalPct, 65).toFixed(1)), counts };
         }
 
         function renderCarParts() {
@@ -751,138 +927,455 @@
             if (counts.lokal > 0) partsText.push(`${counts.lokal} Lokal`);
             if (counts.boyali > 0) partsText.push(`${counts.boyali} Boyalı`);
             if (counts.degisen > 0) partsText.push(`${counts.degisen} Değişen`);
+            if (appState.target.heavyDamage) partsText.push('Ağır Hasar Kayıtlı');
 
             summaryEl.textContent = partsText.length > 0 ? partsText.join(', ') : 'Tüm parçalar orijinal.';
             badgeEl.textContent = `Değer Kaybı: -%${totalPct}`;
             badgeEl.className = totalPct === 0
                 ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold'
-                : totalPct > 10
+                : totalPct > 12
                     ? 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold'
                     : 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold';
         }
 
-        // --- SAHİBİNDEN.COM METİN AYRIŞTIRICI (REGEX) ---
-        function parseListingText() {
+        // --- SARI SİTE İLAN & URL AYRIŞTIRICI ---
+        function parseSariSiteUrl(text) {
+            const urlMatch = text.match(/https?:\/\/(?:www\.)?sahibinden\.com\/ilan\/[^\s]+/i);
+            if (!urlMatch) return null;
+
+            const url = urlMatch[0];
+            const slugPart = url.split('/ilan/')[1] || '';
+            const tokens = slugPart
+                .replace(/-\d+\/detay.*$/i, '')
+                .replace(/^vasita-otomobil-/i, '')
+                .split('-')
+                .filter(Boolean);
+
+            const cap = w => w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+            const yearToken = tokens.find(t => /^(199\d|20[0-2]\d)$/.test(t));
+
+            return {
+                url,
+                brand: cap(tokens[0] || ''),
+                model: cap(tokens[1] || ''),
+                year: yearToken ? parseInt(yearToken, 10) : null,
+                titleHint: tokens.slice(0, 6).map(cap).join(' ')
+            };
+        }
+
+        function parseTurkishNumber(str) {
+            if (!str) return 0;
+            const digits = str.replace(/\./g, '').replace(/,/g, '').replace(/[^\d]/g, '');
+            return parseInt(digits, 10) || 0;
+        }
+
+        function extractListingFields(rawText) {
+            const urlInfo = parseSariSiteUrl(rawText);
+            const cleanedText = rawText.replace(/https?:\/\/\S+/gi, ' ').trim();
+            const lines = cleanedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+            // Başlık
+            const skipTitlePattern = /^(ilan no|ilan tarihi|marka|seri|model|yıl|yakıt|vites|km|fiyat|tl|sahibinden\.com|favoriler|paylaş)/i;
+            let title = lines.find(l => l.length >= 8 && !skipTitlePattern.test(l) && !/^\d[\d.\s]+(?:TL|₺)?$/i.test(l))
+                || (urlInfo && urlInfo.titleHint)
+                || 'Sarı Site Emsal İlan';
+            title = title.substring(0, 64).trim();
+
+            // Yıl (etiketli öncelikli, yoksa serbest metin)
+            let year = appState.target.year;
+            const labeledYear = cleanedText.match(/(?:Yıl|Model Yılı)\s*[:\t\n ]+\s*(199\d|20[0-2]\d)/i);
+            const anyYear = cleanedText.match(/\b(199\d|20[0-2]\d)\b/);
+            if (labeledYear) year = parseInt(labeledYear[1], 10);
+            else if (anyYear) year = parseInt(anyYear[1], 10);
+            else if (urlInfo && urlInfo.year) year = urlInfo.year;
+
+            // Fiyat
+            let price = 0;
+            const priceMatches = [...cleanedText.matchAll(/(\d{1,2}(?:\.\d{3}){2}|\d{6,8})\s*(?:TL|₺)/gi)];
+            if (priceMatches.length > 0) {
+                const candidatePrices = priceMatches
+                    .map(m => parseTurkishNumber(m[1]))
+                    .filter(v => v >= 100000 && v <= 50000000);
+                if (candidatePrices.length > 0) price = candidatePrices[0];
+            }
+            if (!price) {
+                const labeledPrice = cleanedText.match(/Fiyat\s*[:\t\n ]+\s*(\d{1,2}(?:\.\d{3}){2}|\d{6,8})/i);
+                if (labeledPrice) price = parseTurkishNumber(labeledPrice[1]);
+            }
+
+            // KM
+            let km = 0;
+            const labeledKm = cleanedText.match(/(?:KM|Kilometre)\s*[:\t\n ]+\s*(\d{1,3}(?:\.\d{3})+|\d{4,6})\b/i);
+            const suffixKm = cleanedText.match(/(\d{1,3}(?:\.\d{3})+|\d{4,6})\s*(?:km|kilometre)\b/i);
+            if (labeledKm) km = parseTurkishNumber(labeledKm[1]);
+            else if (suffixKm) km = parseTurkishNumber(suffixKm[1]);
+
+            // Tramer
+            let tramer = 0;
+            const tramerMatch = cleanedText.match(/(?:tramer|hasar(?:\s*kaydı)?)\D{0,20}(\d{1,3}(?:\.\d{3})+|\d{3,7})/i)
+                || cleanedText.match(/(\d{1,3}(?:\.\d{3})+|\d{3,7})\s*(?:TL|₺)?\s*(?:tramer|hasar)/i);
+            if (tramerMatch) {
+                tramer = parseTurkishNumber(tramerMatch[1]);
+            } else if (/tramersiz|hasarsız|hasar kayıtsız/i.test(cleanedText)) {
+                tramer = 0;
+            }
+
+            // Boyalı & Değişen
+            let painted = 0;
+            let replaced = 0;
+            const paintMatch = cleanedText.match(/(\d+)\s*(?:parça\s*)?boyal[ıi]/i);
+            if (paintMatch) painted = Math.min(13, parseInt(paintMatch[1], 10));
+            else if (/boyasız|hatasız/i.test(cleanedText)) painted = 0;
+
+            const repMatch = cleanedText.match(/(\d+)\s*(?:parça\s*)?değişen/i);
+            if (repMatch) replaced = Math.min(13, parseInt(repMatch[1], 10));
+            else if (/değişensiz|hatasız/i.test(cleanedText)) replaced = 0;
+
+            // Ağır Hasar
+            const heavyDamage = /ağır\s*hasar(?:\s*kayıtlı)?\s*[:\-]?\s*evet|ağır\s*hasar\s*kayıtlı|pert\s*kayıtlı/i.test(cleanedText)
+                && !/ağır\s*hasar(?:\s*kayıtlı)?\s*[:\-]?\s*hayır|ağır\s*hasar\s*yok|ağır\s*hasarsız/i.test(cleanedText);
+
+            // Satıcı tipi
+            const seller = /galeriden|yetkili bayiden|kimden\s*[:\t ]+galeriden/i.test(cleanedText)
+                ? 'Galeriden'
+                : 'Sarı Site (Bireysel)';
+
+            // Yakıt & Vites (hedef araca aktarılırsa işe yarar)
+            const fuelMatch = cleanedText.match(/\b(Benzin|Dizel|Hibrit|LPG|Elektrik)\b/i);
+            const gearMatch = cleanedText.match(/\b(Otomatik|Yarı Otomatik|Manuel)\b/i);
+
+            return {
+                title,
+                year,
+                km,
+                price,
+                tramer,
+                painted,
+                replaced,
+                heavyDamage,
+                seller,
+                url: urlInfo ? urlInfo.url : '',
+                brand: urlInfo ? urlInfo.brand : '',
+                model: urlInfo ? urlInfo.model : '',
+                fuel: fuelMatch ? (fuelMatch[1].charAt(0).toUpperCase() + fuelMatch[1].slice(1).toLowerCase()) : '',
+                gear: gearMatch ? (/manuel/i.test(gearMatch[1]) ? 'Manuel' : 'Otomatik') : ''
+            };
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (!text) {
+                    showToast('Panoda metin bulunamadı.', 'error');
+                    return;
+                }
+                document.getElementById('listing-paste-area').value = text;
+                showToast('Pano içeriği yapıştırıldı.', 'info');
+            } catch {
+                showToast('Tarayıcı pano erişimine izin vermedi; kutuya Ctrl+V ile yapıştırın.', 'error');
+            }
+        }
+
+        function fillComparableForm(data) {
+            document.getElementById('comp-title').value = data.title || '';
+            document.getElementById('comp-year').value = data.year || appState.target.year;
+            document.getElementById('comp-km').value = data.km || 0;
+            document.getElementById('comp-price').value = data.price || '';
+            document.getElementById('comp-tramer').value = data.tramer || 0;
+            document.getElementById('comp-painted').value = data.painted || 0;
+            document.getElementById('comp-replaced').value = data.replaced || 0;
+            document.getElementById('comp-seller').value = normalizeSeller(data.seller);
+            document.getElementById('comp-heavy-damage').checked = Boolean(data.heavyDamage);
+            document.getElementById('comp-url').value = data.url || '';
+        }
+
+        function parseListingText(options = {}) {
             const raw = document.getElementById('listing-paste-area').value.trim();
             if (!raw) {
-                showToast('Lütfen önce bir ilan metni veya özeti yapıştırın.', 'error');
+                showToast('Lütfen ilan sayfası metnini (Ctrl+A / Ctrl+C) veya linki yapıştırın.', 'error');
                 return;
             }
 
-            // Başlık (ilk 45 karakter)
-            document.getElementById('comp-title').value = raw.split('\n')[0].substring(0, 48).trim();
+            const data = extractListingFields(raw);
 
-            // Yıl (1995 - 2027)
-            const yearMatch = raw.match(/\b(199\d|20[0-2]\d)\b/);
-            if (yearMatch) document.getElementById('comp-year').value = yearMatch[1];
-
-            // Fiyat (TL / 1.450.000 / 1450000)
-            const priceMatch = raw.match(/(\d{1,2}\.\d{3}\.\d{3}|\d{6,7})\s*(?:TL|₺|tl)?/i);
-            if (priceMatch) {
-                const cleanPrice = priceMatch[1].replace(/\./g, '');
-                document.getElementById('comp-price').value = cleanPrice;
+            if (options.applyToTarget) {
+                if (data.brand) appState.target.brand = data.brand;
+                if (data.model) appState.target.model = data.model;
+                if (data.year) appState.target.year = data.year;
+                if (data.km) appState.target.km = data.km;
+                if (data.tramer >= 0) appState.target.tramer = data.tramer;
+                if (data.price > 0) appState.target.askingPrice = data.price;
+                if (data.fuel) appState.target.fuel = data.fuel;
+                if (data.gear) appState.target.gear = data.gear;
+                appState.target.heavyDamage = data.heavyDamage;
+                saveState();
+                syncTargetInputs();
+                renderCarParts();
+                calculateAndRenderResults();
+                showToast('İlan bilgileri hedef araca aktarıldı!', 'success');
+                return;
             }
 
-            // KM (58.000 km / 58000km)
-            const kmMatch = raw.match(/(\d{1,3}(?:\.\d{3})+|\d{4,6})\s*(?:km|KM|Km|kilometre)/i);
-            if (kmMatch) {
-                const cleanKm = kmMatch[1].replace(/\./g, '');
-                document.getElementById('comp-km').value = cleanKm;
-            }
+            fillComparableForm(data);
 
-            // Tramer (12.000 TL tramer / tramer 12000)
-            const tramerMatch = raw.match(/(?:tramer|hasar(?:\s*kaydı)?)\D{0,15}(\d{1,3}(?:\.\d{3})*|\d+)/i) ||
-                                raw.match(/(\d{1,3}(?:\.\d{3})+)\s*(?:TL|₺)?\s*(?:tramer|hasar)/i);
-            if (tramerMatch) {
-                document.getElementById('comp-tramer').value = tramerMatch[1].replace(/\./g, '');
-            } else if (/tramersiz|hasarsız|hasar kayıtsız/i.test(raw)) {
-                document.getElementById('comp-tramer').value = 0;
+            const autoAdd = document.getElementById('auto-add-parsed').checked;
+            if (autoAdd && data.price > 0) {
+                appState.comparables.push({
+                    id: 'c_' + Date.now(),
+                    title: data.title,
+                    year: data.year,
+                    km: data.km,
+                    price: data.price,
+                    tramer: data.tramer,
+                    painted: data.painted,
+                    replaced: data.replaced,
+                    heavyDamage: data.heavyDamage,
+                    seller: data.seller,
+                    url: data.url
+                });
+                document.getElementById('listing-paste-area').value = '';
+                saveState();
+                calculateAndRenderResults();
+                showToast('İlan ayrıştırıldı ve emsal listesine otomatik eklendi!', 'success');
+            } else {
+                document.getElementById('manual-comp-details').open = true;
+                if (data.price <= 0) {
+                    showToast('Sadece link veya eksik fiyat yapıştırıldı; fiyat alanını kontrol edip Emsal Ekle\'ye basın.', 'info');
+                } else {
+                    showToast('İlan formu dolduruldu. Kontrol edip Emsal Ekle\'ye basın.', 'success');
+                }
             }
-
-            // Boyalı Sayısı
-            const paintMatch = raw.match(/(\d+)\s*(?:parça\s*)?boyal[ıi]/i);
-            if (paintMatch) {
-                document.getElementById('comp-painted').value = paintMatch[1];
-            } else if (/boyasız|hatasız/i.test(raw)) {
-                document.getElementById('comp-painted').value = 0;
-            }
-
-            // Değişen Sayısı
-            const repMatch = raw.match(/(\d+)\s*(?:parça\s*)?değişen/i);
-            if (repMatch) {
-                document.getElementById('comp-replaced').value = repMatch[1];
-            } else if (/değişensiz|hatasız/i.test(raw)) {
-                document.getElementById('comp-replaced').value = 0;
-            }
-
-            showToast('İlan metni ayrıştırıldı! Kontrol edip "Emsal Ekle"ye basın.', 'success');
         }
 
-        function addComparable() {
-            const title = document.getElementById('comp-title').value.trim() || 'Emsal İlan';
-            const year = parseInt(document.getElementById('comp-year').value) || appState.target.year;
-            const km = parseInt(document.getElementById('comp-km').value) || 0;
+        // --- BOOKMARKLET (1-TIK TARAYICI AKTARIMI) ---
+        function buildBookmarkletHref() {
+            const targetBase = `${window.location.origin}${window.location.pathname}`;
+            const script = `(function(){try{var t=(document.title||'')+'\\n'+(document.body?document.body.innerText.slice(0,5500):'');var p={u:location.href,t:t};var enc=btoa(unescape(encodeURIComponent(JSON.stringify(p))));window.open(${JSON.stringify(targetBase)}+'#import='+encodeURIComponent(enc),'_blank');}catch(e){alert('Aktarım hatası: '+e.message);}})();`;
+            return 'javascript:' + script;
+        }
+
+        function setupBookmarklet() {
+            const href = buildBookmarkletHref();
+            document.getElementById('bookmarklet-link').setAttribute('href', href);
+            document.getElementById('bookmarklet-code-preview').value = href;
+        }
+
+        function openBookmarkletModal() {
+            setupBookmarklet();
+            document.getElementById('bookmarklet-modal').classList.remove('hidden');
+        }
+
+        function closeBookmarkletModal() {
+            document.getElementById('bookmarklet-modal').classList.add('hidden');
+        }
+
+        function copyBookmarkletCode() {
+            const val = document.getElementById('bookmarklet-code-preview').value;
+            navigator.clipboard?.writeText(val)
+                .then(() => showToast('Bookmarklet kodu panoya kopyalandı!', 'success'))
+                .catch(() => showToast('Kutudaki kodu seçip Ctrl+C ile kopyalayın.', 'info'));
+        }
+
+        function handleIncomingHashImport() {
+            const hash = window.location.hash || '';
+            if (!hash.startsWith('#import=')) return;
+
+            try {
+                const encoded = decodeURIComponent(hash.slice('#import='.length));
+                const jsonStr = decodeURIComponent(escape(atob(encoded)));
+                const payload = JSON.parse(jsonStr);
+                const combined = `${payload.u || ''}\n${payload.t || ''}`;
+                const data = extractListingFields(combined);
+
+                if (data.price > 0) {
+                    appState.comparables.push({
+                        id: 'c_' + Date.now(),
+                        title: data.title,
+                        year: data.year,
+                        km: data.km,
+                        price: data.price,
+                        tramer: data.tramer,
+                        painted: data.painted,
+                        replaced: data.replaced,
+                        heavyDamage: data.heavyDamage,
+                        seller: data.seller,
+                        url: data.url
+                    });
+                    saveState();
+                    showToast(`"${data.title}" Sarı Site'den otomatik eklendi!`, 'success');
+                } else {
+                    document.getElementById('listing-paste-area').value = combined;
+                    fillComparableForm(data);
+                    document.getElementById('manual-comp-details').open = true;
+                    showToast('İlan alındı ancak fiyat otomatik bulunamadı; formu kontrol edin.', 'info');
+                }
+
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            } catch (err) {
+                console.warn('Hash import hatası:', err);
+                showToast('Aktarılan ilan verisi çözümlenemedi.', 'error');
+            }
+        }
+
+        // --- EMSAL EKLEME / DÜZENLEME / SİLME ---
+        function saveComparableForm() {
+            const title = document.getElementById('comp-title').value.trim() || 'Sarı Site Emsal';
+            const year = parseInt(document.getElementById('comp-year').value, 10) || appState.target.year;
+            const km = parseInt(document.getElementById('comp-km').value, 10) || 0;
             const price = parseFloat(document.getElementById('comp-price').value) || 0;
             const tramer = parseFloat(document.getElementById('comp-tramer').value) || 0;
-            const painted = parseInt(document.getElementById('comp-painted').value) || 0;
-            const replaced = parseInt(document.getElementById('comp-replaced').value) || 0;
-            const seller = document.getElementById('comp-seller').value;
+            const painted = parseInt(document.getElementById('comp-painted').value, 10) || 0;
+            const replaced = parseInt(document.getElementById('comp-replaced').value, 10) || 0;
+            const seller = normalizeSeller(document.getElementById('comp-seller').value);
+            const heavyDamage = document.getElementById('comp-heavy-damage').checked;
+            const url = document.getElementById('comp-url').value.trim();
 
             if (price <= 0) {
                 showToast('Lütfen geçerli bir ilan fiyatı (TL) girin.', 'error');
                 return;
             }
 
-            appState.comparables.push({
-                id: 'c_' + Date.now(),
-                title, year, km, price, tramer, painted, replaced, seller
-            });
+            const entry = {
+                id: editingComparableId || ('c_' + Date.now()),
+                title, year, km, price, tramer, painted, replaced, heavyDamage, seller, url
+            };
 
-            // Formu temizle
-            document.getElementById('comp-title').value = '';
-            document.getElementById('comp-price').value = '';
-            document.getElementById('listing-paste-area').value = '';
+            if (editingComparableId) {
+                const idx = appState.comparables.findIndex(c => c.id === editingComparableId);
+                if (idx >= 0) appState.comparables[idx] = entry;
+                showToast('Emsal ilan güncellendi.', 'success');
+                cancelEditComparable();
+            } else {
+                appState.comparables.push(entry);
+                clearComparableForm();
+                showToast('Emsal ilan listeye eklendi.', 'success');
+            }
 
             saveState();
             calculateAndRenderResults();
-            showToast('Emsal ilan listeye eklendi.', 'success');
+        }
+
+        function clearComparableForm() {
+            document.getElementById('comp-title').value = '';
+            document.getElementById('comp-price').value = '';
+            document.getElementById('comp-url').value = '';
+            document.getElementById('comp-heavy-damage').checked = false;
+            document.getElementById('listing-paste-area').value = '';
+        }
+
+        function editComparable(id) {
+            const comp = appState.comparables.find(c => c.id === id);
+            if (!comp) return;
+            editingComparableId = id;
+            fillComparableForm(comp);
+            document.getElementById('manual-comp-details').open = true;
+            document.getElementById('editing-indicator').classList.remove('hidden');
+            document.getElementById('comp-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('comp-submit-btn').innerHTML = '<i class="fa-solid fa-check"></i><span>Güncelle</span>';
+            document.getElementById('comp-title').focus();
+        }
+
+        function cancelEditComparable() {
+            editingComparableId = null;
+            clearComparableForm();
+            document.getElementById('editing-indicator').classList.add('hidden');
+            document.getElementById('comp-cancel-edit-btn').classList.add('hidden');
+            document.getElementById('comp-submit-btn').innerHTML = '<i class="fa-solid fa-plus"></i><span>Emsal Ekle</span>';
         }
 
         function removeComparable(id) {
+            if (editingComparableId === id) cancelEditComparable();
             appState.comparables = appState.comparables.filter(c => c.id !== id);
             saveState();
             calculateAndRenderResults();
             showToast('Emsal ilan silindi.', 'info');
         }
 
-        // --- HESAPLAMA MOTORU ---
+        // --- GERÇEKÇİ HESAPLAMA MOTORU ---
         function normalizeComparable(comp) {
             const t = appState.target;
             const p = appState.params;
             const targetDep = getTargetDepreciationPercent().totalPct;
-            const compDep = (comp.painted * p.paintRate) + (comp.replaced * p.replaceRate);
+            const compHeavyPct = comp.heavyDamage ? p.heavyDamageRate : 0;
+            const compDep = Math.min(65, (comp.painted * p.paintRate) + (comp.replaced * p.replaceRate) + compHeavyPct);
 
             // Farklar (Hedef - Emsal)
-            const yearDiff = t.year - comp.year; // Pozitif ise hedef daha yeni (fiyat artar)
-            const kmDiff = t.km - comp.km;       // Pozitif ise hedef daha çok km yapmış (fiyat düşer)
-            const depDiff = compDep - targetDep; // Pozitif ise emsal daha hasarlı, hedef daha temiz (fiyat artar)
-            const tramerDiff = comp.tramer - t.tramer; // Emsalin trameri fazlaysa hedef daha değerli
+            const yearDiff = t.year - comp.year;
+            const kmDiff = t.km - comp.km;
+            const depDiff = compDep - targetDep;
+            const tramerDiff = comp.tramer - t.tramer;
+
+            // Satıcı tipi marjı: Galeriden emsaller genelde bireysel piyasaya göre dealerMargin kadar yüksek listelenir
+            const sellerAdjPct = normalizeSeller(comp.seller) === 'Galeriden' ? -p.dealerMargin : 0;
 
             const yearAdjPct = yearDiff * p.yearRate;
             const kmAdjPct = -(kmDiff / 10000) * p.kmRate;
-            const totalPctAdj = yearAdjPct + kmAdjPct + depDiff;
+            const totalPctAdj = yearAdjPct + kmAdjPct + depDiff + sellerAdjPct;
 
-            // Yüzdesel düzeltme + Tramer farkının yaklaşık %35'i kadar doğrudan değer etkisi
-            const tramerAdjTL = tramerDiff * 0.35;
-            const normalizedPrice = Math.round(comp.price * (1 + totalPctAdj / 100) + tramerAdjTL);
+            // Tramer etkisi: yüksek tramer marjinal olarak azalan etki gösterir
+            const tramerImpactRatio = Math.abs(tramerDiff) > 80000 ? 0.25 : 0.35;
+            const tramerAdjTL = tramerDiff * tramerImpactRatio;
+
+            const rawNormalized = comp.price * (1 + totalPctAdj / 100) + tramerAdjTL;
+            const normalizedPrice = Math.max(Math.round(rawNormalized), 0);
             const adjustmentTL = normalizedPrice - comp.price;
+
+            // Benzerlik skoru (yıl farkı, km farkı ve ağır hasar uyumu)
+            const yearPenalty = Math.abs(yearDiff) * 0.45;
+            const kmPenalty = (Math.abs(kmDiff) / 25000) * 0.35;
+            const heavyPenalty = (Boolean(t.heavyDamage) !== Boolean(comp.heavyDamage)) ? 1.2 : 0;
+            const similarityWeight = 1 / (1 + yearPenalty + kmPenalty + heavyPenalty);
 
             return {
                 ...comp,
-                normalizedPrice: Math.max(normalizedPrice, 0),
+                seller: normalizeSeller(comp.seller),
+                normalizedPrice,
                 adjustmentTL,
-                totalPctAdj: Number(totalPctAdj.toFixed(1))
+                totalPctAdj: Number(totalPctAdj.toFixed(1)),
+                similarityWeight,
+                isOutlier: false
             };
+        }
+
+        function computeWeightedValuation(normalizedList) {
+            const sorted = [...normalizedList].map(i => i.normalizedPrice).sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            const median = sorted.length % 2 !== 0
+                ? sorted[mid]
+                : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+
+            // Medyandan %25'ten fazla sapan uç ilanları işaretle ve ağırlığını %25'e düşür
+            let weightedSum = 0;
+            let weightTotal = 0;
+            let nonOutlierCount = 0;
+
+            normalizedList.forEach(item => {
+                const deviation = median > 0 ? Math.abs(item.normalizedPrice - median) / median : 0;
+                item.isOutlier = sorted.length >= 3 && deviation > 0.25;
+                const finalWeight = item.isOutlier ? item.similarityWeight * 0.25 : item.similarityWeight;
+                if (!item.isOutlier) nonOutlierCount++;
+                weightedSum += item.normalizedPrice * finalWeight;
+                weightTotal += finalWeight;
+            });
+
+            const avg = weightTotal > 0 ? Math.round(weightedSum / weightTotal) : median;
+
+            // Yayılım (CV) ve emsal sayısına göre güven düzeyi
+            const variance = normalizedList.reduce((acc, i) => acc + Math.pow(i.normalizedPrice - avg, 2), 0) / normalizedList.length;
+            const stdDev = Math.sqrt(variance);
+            const cv = avg > 0 ? (stdDev / avg) : 1;
+
+            let confidenceLabel = 'Düşük (Daha fazla emsal ekleyin)';
+            let confidenceColor = 'text-rose-600';
+            if (nonOutlierCount >= 4 && cv <= 0.08) {
+                confidenceLabel = 'Yüksek (Tutarlı emsal grubu)';
+                confidenceColor = 'text-emerald-600';
+            } else if (nonOutlierCount >= 2 && cv <= 0.14) {
+                confidenceLabel = 'Orta (Kabul edilebilir dağılım)';
+                confidenceColor = 'text-amber-600';
+            }
+
+            return { avg, median, confidenceLabel, confidenceColor };
         }
 
         function formatTL(num) {
@@ -894,34 +1387,32 @@
             tbody.innerHTML = '';
 
             if (appState.comparables.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Henüz emsal ilan eklenmedi. Yukarıdan ilan ekleyerek analizi başlatın.</td></tr>`;
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Henüz emsal ilan eklenmedi. Yukarıdan ilan yapıştırarak veya 1-tık aktarımla analiz başlatın.</td></tr>';
                 document.getElementById('kpi-market-avg').textContent = '0 TL';
                 document.getElementById('kpi-market-median').textContent = '0 TL';
                 document.getElementById('kpi-buy-target').textContent = '0 TL';
                 document.getElementById('kpi-sell-target').textContent = '0 TL';
                 document.getElementById('kpi-comp-count').textContent = '0 Emsal';
+                document.getElementById('kpi-confidence').textContent = 'Güven: -';
                 updateChart([]);
                 return;
             }
 
             const normalizedList = appState.comparables.map(normalizeComparable);
-
-            // Ortalama ve Medyan
-            const prices = normalizedList.map(i => i.normalizedPrice).sort((a, b) => a - b);
-            const avg = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
-            const mid = Math.floor(prices.length / 2);
-            const median = prices.length % 2 !== 0 ? prices[mid] : Math.round((prices[mid - 1] + prices[mid]) / 2);
+            const { avg, median, confidenceLabel, confidenceColor } = computeWeightedValuation(normalizedList);
 
             const bargainFactor = appState.params.bargainRate / 100;
             const buyTarget = Math.round(avg * (1 - bargainFactor));
             const sellTarget = Math.round(avg * (1 + bargainFactor));
 
-            // KPI Güncelle
             document.getElementById('kpi-market-avg').textContent = formatTL(avg);
             document.getElementById('kpi-market-median').textContent = formatTL(median);
             document.getElementById('kpi-buy-target').textContent = formatTL(buyTarget);
             document.getElementById('kpi-sell-target').textContent = formatTL(sellTarget);
             document.getElementById('kpi-comp-count').textContent = `${normalizedList.length} Emsal`;
+
+            const confEl = document.getElementById('kpi-confidence');
+            confEl.innerHTML = `Güven: <strong class="${confidenceColor}">${escapeHtml(confidenceLabel)}</strong>`;
 
             // Teklif / İstenen Fiyat Analizi
             const asking = appState.target.askingPrice || 0;
@@ -929,7 +1420,7 @@
             const diffEl = document.getElementById('kpi-deal-diff');
             const descEl = document.getElementById('kpi-deal-desc');
 
-            if (asking > 0) {
+            if (asking > 0 && avg > 0) {
                 const diff = asking - avg;
                 const diffPct = ((diff / avg) * 100).toFixed(1);
                 diffEl.textContent = (diff > 0 ? '+' : '') + formatTL(diff);
@@ -958,22 +1449,37 @@
                 descEl.textContent = 'Hedef araç için istenen fiyatı girin';
             }
 
-            // Tablo Satırları
+            // Tablo Satırları (XSS güvenli)
             normalizedList.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50/80 transition';
                 const adjColor = item.adjustmentTL > 0 ? 'text-emerald-600' : item.adjustmentTL < 0 ? 'text-rose-600' : 'text-slate-500';
                 const adjSign = item.adjustmentTL > 0 ? '+' : '';
+                const safeId = escapeHtml(item.id);
+                const heavyBadge = item.heavyDamage
+                    ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Ağır Hasar</span>'
+                    : '';
+                const outlierBadge = item.isOutlier
+                    ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]" title="Medyandan yüksek sapma nedeniyle ağırlığı düşürüldü">Uç Değer</span>'
+                    : '';
+                const safeLink = item.url && /^https?:\/\//i.test(item.url)
+                    ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline text-[10px] font-semibold">İlana Git ↗</a>`
+                    : '';
 
                 tr.innerHTML = `
                     <td class="py-3 px-4">
-                        <div class="font-semibold text-slate-800 text-xs sm:text-sm">${item.title}</div>
-                        <div class="text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5">
-                            <span>${item.year}</span> •
-                            <span>${item.km.toLocaleString('tr-TR')} km</span> •
-                            <span>${item.painted}B/${item.replaced}D</span> •
-                            <span>Tramer: ${item.tramer.toLocaleString('tr-TR')}₺</span> •
-                            <span class="font-medium text-slate-600">${item.seller}</span>
+                        <div class="font-semibold text-slate-800 text-xs sm:text-sm flex flex-wrap items-center gap-1.5">
+                            <span>${escapeHtml(item.title)}</span>
+                            ${heavyBadge}
+                            ${outlierBadge}
+                        </div>
+                        <div class="text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5 items-center">
+                            <span>${escapeHtml(item.year)}</span> •
+                            <span>${Number(item.km).toLocaleString('tr-TR')} km</span> •
+                            <span>${escapeHtml(item.painted)}B/${escapeHtml(item.replaced)}D</span> •
+                            <span>Tramer: ${Number(item.tramer).toLocaleString('tr-TR')}₺</span> •
+                            <span class="font-medium text-slate-600">${escapeHtml(item.seller)}</span>
+                            ${safeLink}
                         </div>
                     </td>
                     <td class="py-3 px-3 text-right font-medium text-slate-700 whitespace-nowrap text-xs sm:text-sm">${formatTL(item.price)}</td>
@@ -982,8 +1488,11 @@
                         <div class="text-[10px] text-slate-400">${item.totalPctAdj > 0 ? '+' : ''}%${item.totalPctAdj}</div>
                     </td>
                     <td class="py-3 px-3 text-right font-extrabold text-indigo-700 whitespace-nowrap text-xs sm:text-sm">${formatTL(item.normalizedPrice)}</td>
-                    <td class="py-3 px-3 text-center">
-                        <button onclick="removeComparable('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Sil">
+                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                        <button onclick="editComparable('${safeId}')" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="Düzenle">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="removeComparable('${safeId}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Sil">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </td>
@@ -999,12 +1508,12 @@
             const ctx = document.getElementById('comparisonChart').getContext('2d');
             if (chartInstance) chartInstance.destroy();
 
-            const labels = normalizedList.map((i, idx) => `${i.year} (${Math.round(i.km/1000)}k)`);
+            const labels = normalizedList.map(i => `${i.year} (${Math.round(i.km / 1000)}k)`);
             const rawPrices = normalizedList.map(i => i.price);
             const normPrices = normalizedList.map(i => i.normalizedPrice);
 
             if (normalizedList.length > 0) {
-                labels.push('ORTALAMA');
+                labels.push('AĞIRLIKLI ORT.');
                 rawPrices.push(null);
                 normPrices.push(avg);
             }
@@ -1056,13 +1565,15 @@
         }
 
         // --- PARAMETRE MODALI ---
+        const PARAM_KEYS = ['kmRate', 'yearRate', 'paintRate', 'replaceRate', 'roofExtra', 'heavyDamageRate', 'dealerMargin', 'bargainRate'];
+
         function openParamsModal() {
             const p = appState.params;
-            ['kmRate', 'yearRate', 'paintRate', 'replaceRate', 'roofExtra', 'bargainRate'].forEach(k => {
+            PARAM_KEYS.forEach(k => {
                 const input = document.getElementById(`param-${k}`);
                 const label = document.getElementById(`val-${k}`);
                 input.value = p[k];
-                label.textContent = `%${p[k].toFixed(1)}`;
+                label.textContent = `%${Number(p[k]).toFixed(1)}`;
                 input.oninput = () => label.textContent = `%${parseFloat(input.value).toFixed(1)}`;
             });
             document.getElementById('params-modal').classList.remove('hidden');
@@ -1073,7 +1584,7 @@
         }
 
         function saveParams() {
-            ['kmRate', 'yearRate', 'paintRate', 'replaceRate', 'roofExtra', 'bargainRate'].forEach(k => {
+            PARAM_KEYS.forEach(k => {
                 appState.params[k] = parseFloat(document.getElementById(`param-${k}`).value);
             });
             saveState();
@@ -1083,6 +1594,33 @@
             showToast('Hesaplama parametreleri güncellendi.', 'success');
         }
 
+        // --- CSV DIŞA AKTARMA ---
+        function exportCsv() {
+            if (appState.comparables.length === 0) {
+                showToast('Dışa aktarılacak emsal bulunamadı.', 'error');
+                return;
+            }
+            const normalizedList = appState.comparables.map(normalizeComparable);
+            const headers = ['Baslik', 'Yil', 'KM', 'Ilan Fiyati', 'Duzeltme (TL)', 'Normalize Fiyat', 'Tramer', 'Boyali', 'Degisen', 'Agir Hasar', 'Satici', 'URL'];
+            const rows = normalizedList.map(i => [
+                `"${String(i.title).replace(/"/g, '""')}"`,
+                i.year, i.km, i.price, i.adjustmentTL, i.normalizedPrice,
+                i.tramer, i.painted, i.replaced, i.heavyDamage ? 'Evet' : 'Hayir',
+                `"${String(i.seller).replace(/"/g, '""')}"`,
+                `"${String(i.url || '').replace(/"/g, '""')}"`
+            ].join(';'));
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `OtoDeger-${appState.target.brand || 'Arac'}-${appState.target.model || 'Analiz'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Emsal listesi CSV olarak indirildi.', 'success');
+        }
+
         // --- RAPOR KOPYALAMA ---
         function copyReport() {
             const t = appState.target;
@@ -1090,22 +1628,31 @@
             const report = [
                 `🚗 *OtoDeğer AI - Araç Fiyat Analiz Raporu*`,
                 `Araç: ${t.year} ${t.brand} ${t.model} ${t.trim} (${t.fuel} / ${t.gear})`,
-                `KM: ${t.km.toLocaleString('tr-TR')} km | Tramer: ${t.tramer.toLocaleString('tr-TR')} TL | Değer Kaybı: -%${totalPct}`,
+                `KM: ${t.km.toLocaleString('tr-TR')} km | Tramer: ${t.tramer.toLocaleString('tr-TR')} TL | Değer Kaybı: -%${totalPct}${t.heavyDamage ? ' | AĞIR HASARLI' : ''}`,
                 `----------------------------`,
-                `📊 Tahmini Piyasa Değeri: ${document.getElementById('kpi-market-avg').textContent}`,
+                `📊 Ağırlıklı Piyasa Değeri: ${document.getElementById('kpi-market-avg').textContent}`,
                 `🎯 Alım İçin İdeal (Fırsat): ${document.getElementById('kpi-buy-target').textContent}`,
                 `🏷️ Satım Hedef İlan Fiyatı: ${document.getElementById('kpi-sell-target').textContent}`,
                 `İncelenen Emsal Sayısı: ${appState.comparables.length}`,
                 t.askingPrice > 0 ? `İstenen Fiyat: ${formatTL(t.askingPrice)} (${document.getElementById('kpi-deal-badge').textContent})` : ''
             ].filter(Boolean).join('\n');
 
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(report)
+                    .then(() => showToast('Analiz raporu panoya kopyalandı!', 'success'))
+                    .catch(() => fallbackCopy(report));
+            } else {
+                fallbackCopy(report);
+            }
+        }
+
+        function fallbackCopy(text) {
             const textarea = document.createElement('textarea');
-            textarea.value = report;
+            textarea.value = text;
             document.body.appendChild(textarea);
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-
             showToast('Analiz raporu panoya kopyalandı!', 'success');
         }
 
@@ -1119,7 +1666,8 @@
             };
             const el = document.createElement('div');
             el.className = `toast-animate px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 ${colors[type]}`;
-            el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(msg)}</span>`;
             container.appendChild(el);
             setTimeout(() => {
                 el.style.opacity = '0';
